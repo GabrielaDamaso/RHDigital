@@ -1,7 +1,6 @@
 # RH Digital
 
-<!-- Troque <usuario>/<repo> quando o repositório definitivo existir -->
-[![CI](https://github.com/<usuario>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<usuario>/<repo>/actions/workflows/ci.yml)
+[![CI](https://github.com/GabrielaDamaso/RHDigital/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielaDamaso/RHDigital/actions/workflows/ci.yml)
 
 MVP acadêmico de uma plataforma digital para Gestão de Pessoas, com uma landing page pública, um portal de RH e um **Assistente de RH com IA (Gemini)** que responde dúvidas usando os dados do próprio servidor.
 
