@@ -1,8 +1,8 @@
 import { create, listByUser, listPending, findById, removeByUser, updateByUser, updateStatus } from '../repositories/vacationRepository.js';
 
 function addDays(date: string, days: number) {
-  const result = new Date(`${date}T00:00:00`);
-  result.setDate(result.getDate() + days);
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, 10);
 }
 
