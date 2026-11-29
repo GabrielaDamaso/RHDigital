@@ -6,10 +6,12 @@ import {
   listContactsController,
   updateContactController,
 } from '../controllers/contactController.js';
+import { authMiddleware } from '../middleware/auth.js';
 
 export const contactRoutes = Router();
-contactRoutes.get('/', listContactsController);
+// Envio é público (landing page); consulta e gestão só para a equipe autenticada.
 contactRoutes.post('/', createContactController);
-contactRoutes.get('/:id', getContactController);
-contactRoutes.patch('/:id', updateContactController);
-contactRoutes.delete('/:id', deleteContactController);
+contactRoutes.get('/', authMiddleware, listContactsController);
+contactRoutes.get('/:id', authMiddleware, getContactController);
+contactRoutes.patch('/:id', authMiddleware, updateContactController);
+contactRoutes.delete('/:id', authMiddleware, deleteContactController);

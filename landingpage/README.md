@@ -16,10 +16,10 @@ O módulo da landing page fica separado das páginas do portal e permite apenas 
 
 ## Rotas de contato
 
-- `GET /api/contatos` — lista mensagens
-- `GET /api/contatos/:id` — consulta uma mensagem
-- `POST /api/contatos` — cria uma mensagem
-- `PATCH /api/contatos/:id` — atualiza uma mensagem
-- `DELETE /api/contatos/:id` — exclui uma mensagem
+- `POST /api/contatos` — cria uma mensagem (público, usado pela landing)
+- `GET /api/contatos` — lista mensagens (JWT)
+- `GET /api/contatos/:id` — consulta uma mensagem (JWT)
+- `PATCH /api/contatos/:id` — atualiza uma mensagem (JWT)
+- `DELETE /api/contatos/:id` — exclui uma mensagem (JWT)
 
 Para instalar as dependências e iniciar frontend e backend juntos, siga as instruções do [README principal](../README.md).
