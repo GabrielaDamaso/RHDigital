@@ -1,10 +1,13 @@
 # RH Digital
 
 [![CI](https://github.com/GabrielaDamaso/RHDigital/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielaDamaso/RHDigital/actions/workflows/ci.yml)
+[![Testes](https://img.shields.io/github/actions/workflow/status/GabrielaDamaso/RHDigital/ci.yml?branch=main&label=testes)](https://github.com/GabrielaDamaso/RHDigital/actions/workflows/ci.yml)
+[![Licença](https://img.shields.io/github/license/GabrielaDamaso/RHDigital)](LICENSE)
+[![Produção](https://img.shields.io/website?url=https%3A%2F%2Frhdigital-production.up.railway.app)](https://rhdigital-production.up.railway.app)
 
 MVP acadêmico de uma plataforma digital para Gestão de Pessoas, com uma landing page pública, um portal de RH e um **Assistente de RH com IA (Gemini)** que responde dúvidas usando os dados do próprio servidor.
 
-- Produção: _a definir_
+- Produção: [rhdigital-production.up.railway.app](https://rhdigital-production.up.railway.app)
 - PRD do assistente: [`docs/PRD_ASSISTENTE.md`](docs/PRD_ASSISTENTE.md) · registro de implementação: [`docAtv/REGISTRO.md`](docAtv/REGISTRO.md)
 
 ## Requisitos
