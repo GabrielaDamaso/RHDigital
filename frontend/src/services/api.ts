@@ -1,7 +1,9 @@
 import type { User, VacationRequest } from '../types';
+import type { AssistantMessage } from '../types/assistant';
 import type { ContactMessage, ContactPayload } from '../types/contact';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api';
+// Padrão '/api': no dev o Vite faz proxy para o backend; em produção o backend serve o frontend.
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('rh_token');
@@ -39,7 +41,7 @@ export const vacationApi = {
 };
 
 export const approvalApi = {
-  list: () => apiFetch<VacationRequest[]>('/aprovacoes'),
+  list: () => apiFetch<(VacationRequest & { userName: string })[]>('/aprovacoes'),
   decide: (id: number, status: 'APROVADA' | 'NEGADA') =>
     apiFetch<VacationRequest>(`/aprovacoes/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
 };
@@ -52,4 +54,10 @@ export const contactApi = {
   update: (id: number, payload: ContactPayload) =>
     apiFetch<ContactMessage>(`/contatos/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   remove: (id: number) => apiFetch<void>(`/contatos/${id}`, { method: 'DELETE' }),
+};
+
+export const assistantApi = {
+  history: () => apiFetch<AssistantMessage[]>('/assistente/historico'),
+  ask: (pergunta: string) =>
+    apiFetch<AssistantMessage>('/assistente/perguntar', { method: 'POST', body: JSON.stringify({ pergunta }) }),
 };
