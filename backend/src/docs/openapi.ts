@@ -4,15 +4,16 @@ export const openApiDocument = {
     title: 'RH Digital API',
     version: '1.0.0',
     description:
-      'API do RH Digital. As operações de férias e aprovações exigem um token JWT. O CRUD público de contatos não exige autenticação.',
+      'API do RH Digital. Férias, aprovações, assistente e a gestão de contatos exigem um token JWT. Apenas o envio de contato (POST /api/contatos) é público.',
   },
-  servers: [{ url: 'http://localhost:3333', description: 'Servidor local (ajuste conforme PORT)' }],
+  servers: [{ url: '/', description: 'Mesmo servidor que entrega esta documentação' }],
   tags: [
     { name: 'Health', description: 'Estado da API' },
     { name: 'Autenticação', description: 'Login e usuário autenticado' },
     { name: 'Férias', description: 'Solicitações de férias do usuário autenticado' },
     { name: 'Aprovações', description: 'Consulta e decisão de solicitações pendentes' },
     { name: 'Contatos', description: 'Mensagens enviadas pelo formulário público' },
+    { name: 'Assistente', description: 'Chat com IA (Gemini) contextualizado com os dados do usuário' },
   ],
   paths: {
     '/api/health': {
@@ -178,11 +179,13 @@ export const openApiDocument = {
       get: {
         tags: ['Contatos'],
         summary: 'Lista mensagens de contato',
+        security: [{ bearerAuth: [] }],
         responses: {
           '200': {
             description: 'Mensagens ordenadas da mais recente para a mais antiga',
             content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/ContactMessage' } } } },
           },
+          '401': { $ref: '#/components/responses/Unauthorized' },
         },
       },
       post: {
@@ -206,18 +209,21 @@ export const openApiDocument = {
       get: {
         tags: ['Contatos'],
         summary: 'Consulta uma mensagem de contato',
+        security: [{ bearerAuth: [] }],
         responses: {
           '200': {
             description: 'Mensagem encontrada',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ContactMessage' } } },
           },
           '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { description: 'Mensagem não encontrada', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
         },
       },
       patch: {
         tags: ['Contatos'],
         summary: 'Atualiza uma mensagem de contato',
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: { 'application/json': { schema: { $ref: '#/components/schemas/ContactInput' } } },
@@ -228,16 +234,56 @@ export const openApiDocument = {
             content: { 'application/json': { schema: { $ref: '#/components/schemas/ContactMessage' } } },
           },
           '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { description: 'Mensagem não encontrada', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
         },
       },
       delete: {
         tags: ['Contatos'],
         summary: 'Exclui uma mensagem de contato',
+        security: [{ bearerAuth: [] }],
         responses: {
           '204': { description: 'Mensagem excluída' },
           '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { description: 'Mensagem não encontrada', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        },
+      },
+    },
+    '/api/assistente/perguntar': {
+      post: {
+        tags: ['Assistente'],
+        summary: 'Faz uma pergunta ao assistente de RH (IA)',
+        description: 'A IA recebe o nome e as solicitações de férias do usuário logado e as políticas de RH. Limite: 10 perguntas por minuto.',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/AssistantQuestion' } } },
+        },
+        responses: {
+          '201': {
+            description: 'Resposta gerada e salva no histórico',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/AssistantMessage' } } },
+          },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { description: 'Limite de perguntas excedido', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+          '502': { description: 'Falha ao consultar a IA', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+          '503': { description: 'IA não configurada (sem GEMINI_API_KEY)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        },
+      },
+    },
+    '/api/assistente/historico': {
+      get: {
+        tags: ['Assistente'],
+        summary: 'Últimas 20 conversas do usuário, em ordem cronológica',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Histórico',
+            content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/AssistantMessage' } } } },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
         },
       },
     },
@@ -268,8 +314,11 @@ export const openApiDocument = {
     schemas: {
       Health: {
         type: 'object',
-        properties: { status: { type: 'string', example: 'ok' } },
-        required: ['status'],
+        properties: {
+          status: { type: 'string', example: 'ok' },
+          ia: { type: 'string', enum: ['configurada', 'ausente'] },
+        },
+        required: ['status', 'ia'],
       },
       Error: {
         type: 'object',
@@ -356,6 +405,22 @@ export const openApiDocument = {
           mensagem: { type: 'string', minLength: 1, example: 'Gostaria de saber mais sobre o projeto.' },
         },
         required: ['nome', 'email', 'assunto', 'mensagem'],
+      },
+      AssistantQuestion: {
+        type: 'object',
+        properties: { pergunta: { type: 'string', minLength: 3, maxLength: 500, example: 'Qual o status das minhas férias?' } },
+        required: ['pergunta'],
+      },
+      AssistantMessage: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer' },
+          pergunta: { type: 'string' },
+          resposta: { type: 'string' },
+          modelo: { type: 'string', example: 'gemini-3.5-flash' },
+          criadoEm: { type: 'string', example: '2026-11-28 12:00:00' },
+        },
+        required: ['id', 'pergunta', 'resposta', 'modelo', 'criadoEm'],
       },
       ContactMessage: {
         allOf: [
