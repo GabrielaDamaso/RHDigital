@@ -7,6 +7,7 @@ const links = [
   { to: '/ferias', label: 'Férias' },
   { to: '/aprovacoes', label: 'Aprovações' },
   { to: '/mensagens', label: 'Mensagens' },
+  { to: '/assistente', label: 'Assistente IA' },
 ];
 
 const demoLinks = [

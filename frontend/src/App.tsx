@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useAuth } from './hooks/useAuth';
 import { Aprovacoes } from './pages/Aprovacoes';
+import { Assistente } from './pages/Assistente';
 import { Dashboard } from './pages/Dashboard';
 import { Demo } from './pages/Demo';
 import { Ferias } from './pages/Ferias';
@@ -25,6 +26,7 @@ export function App() {
       <Route path="/ferias" element={<Ferias />} />
       <Route path="/aprovacoes" element={<Aprovacoes />} />
       <Route path="/mensagens" element={<Mensagens />} />
+      <Route path="/assistente" element={<Assistente />} />
       <Route path="/demo/:section" element={<Demo />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />

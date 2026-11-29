@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { dashboardMock } from '../mocks/dashboard';
 import { useAuth } from '../hooks/useAuth';
 import './pages.css';
@@ -15,5 +16,6 @@ export function Dashboard() {
       <div className="metric"><span>Próximo salário</span><strong>{dashboardMock.nextSalary}</strong><small>Valor demonstrativo</small></div>
     </div>
     <div className="card"><h2>Próximos passos</h2><p>O fluxo funcional do MVP está disponível em <strong>Férias</strong> e <strong>Aprovações</strong>.</p></div>
+    <div className="card"><h2>Assistente de RH com IA</h2><p>Dúvidas sobre suas férias? Pergunte ao assistente: ele responde com base nas suas solicitações e nas regras de RH.</p><p style={{ marginTop: 12 }}><Link className="primary-button" style={{ display: 'inline-block', textDecoration: 'none' }} to="/assistente">Abrir assistente</Link></p></div>
   </div>;
 }
