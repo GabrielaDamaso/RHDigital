@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../config.js';
 
-const databasePath = path.resolve(process.cwd(), config.databaseFile);
-fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+const inMemory = config.databaseFile === ':memory:';
+const databasePath = inMemory ? ':memory:' : path.resolve(process.cwd(), config.databaseFile);
+if (!inMemory) fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 
 export const db = new Database(databasePath);
 db.pragma('foreign_keys = ON');
@@ -39,4 +40,16 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS assistant_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    model TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_assistant_messages_user ON assistant_messages(user_id, id);
 `);
