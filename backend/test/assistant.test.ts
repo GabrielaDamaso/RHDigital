@@ -11,6 +11,7 @@ import { app, auth, createUser, loginAs, tokenFor } from './helpers.js';
 
 let demo: string;
 let other: string;
+let faqUser: string;
 let demoProtocol: string;
 let otherProtocol: string;
 
@@ -19,6 +20,7 @@ const ask = (token: string, pergunta: unknown) => request(app).post('/api/assist
 beforeAll(async () => {
   demo = await loginAs();
   other = await createUser('Outro Servidor', 'outro@rhdigital.local');
+  faqUser = await createUser('Servidor FAQ', 'faq@rhdigital.local');
   demoProtocol = (await request(app).post('/api/ferias').set(auth(demo)).send({ type: '30_dias', startDate: '2026-12-01' })).body.protocol;
   otherProtocol = (await request(app).post('/api/ferias').set(auth(other)).send({ type: '15_mais_15', startDate: '2027-03-01' })).body.protocol;
 });
@@ -38,18 +40,32 @@ describe('POST /api/assistente/perguntar', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
-  it('responde com a IA e salva no histórico', async () => {
+  it('responde à sugestão com os dados do servidor e salva no histórico', async () => {
     const res = await ask(demo, 'Qual o status das minhas férias?');
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       pergunta: 'Qual o status das minhas férias?',
-      resposta: 'Sua solicitação está PENDENTE, aguardando análise do SGP.',
-      modelo: 'gemini-mock',
+      resposta: `Encontrei esta solicitação de férias: ${demoProtocol}: aguardando análise do SGP, de 01/12/2026 a 30/12/2026.`,
+      modelo: 'base-rh',
     });
+    expect(generate).not.toHaveBeenCalled();
 
     const history = await request(app).get('/api/assistente/historico').set(auth(demo));
     expect(history.body.at(-1)).toMatchObject({ id: res.body.id, pergunta: 'Qual o status das minhas férias?' });
+  });
+
+  it.each([
+    'Quando terminam as férias que solicitei?',
+    'Posso dividir minhas férias em 15 + 15 dias?',
+    'Posso editar uma solicitação já aprovada?',
+  ])('responde à sugestão localmente: %s', async (pergunta) => {
+    const res = await ask(faqUser, pergunta);
+
+    expect(res.status).toBe(201);
+    expect(res.body.modelo).toBe('base-rh');
+    expect(res.body.resposta).toBeTruthy();
+    expect(generate).not.toHaveBeenCalled();
   });
 
   it('envia ao modelo o prompt de sistema e o contexto do usuário logado', async () => {
