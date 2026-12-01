@@ -2,7 +2,7 @@ import { GoogleGenAI, ThinkingLevel, type ThinkingConfig } from '@google/genai';
 import { config } from '../config.js';
 import { AiNotConfiguredError, type AiClient } from './aiClient.js';
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 60_000;
 
 /**
  * Para um chat curto, raciocínio longo só adiciona latência e consome tokens.
@@ -18,7 +18,18 @@ export function thinkingConfigFor(model: string): ThinkingConfig | undefined {
 let instance: GoogleGenAI | null = null;
 function getClient() {
   if (!config.geminiApiKey) throw new AiNotConfiguredError();
-  instance ??= new GoogleGenAI({ apiKey: config.geminiApiKey, httpOptions: { timeout: TIMEOUT_MS } });
+  instance ??= new GoogleGenAI({
+    apiKey: config.geminiApiKey,
+    httpOptions: {
+      timeout: TIMEOUT_MS,
+      retryOptions: {
+        attempts: 2,
+        initialDelay: 0.5,
+        maxDelay: 2,
+        httpStatusCodes: [408, 429, 500, 502, 503, 504],
+      },
+    },
+  });
   return instance;
 }
 
