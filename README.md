@@ -8,6 +8,7 @@
 MVP acadêmico de uma plataforma digital para Gestão de Pessoas, com uma landing page pública, um portal de RH e um **Assistente de RH com IA (Gemini)** que responde dúvidas usando os dados do próprio servidor.
 
 - Produção: [rhdigital-production.up.railway.app](https://rhdigital-production.up.railway.app)
+- Vídeo de apresentação do trabalho: [assista no YouTube](https://youtu.be/Z5mM4ngGwQs)
 - PRD do assistente: [`docs/PRD_ASSISTENTE.md`](docs/PRD_ASSISTENTE.md) · registro de implementação: [`docAtv/REGISTRO.md`](docAtv/REGISTRO.md)
 
 ## Requisitos
